@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pythagoras – Twin Squares Puzzle (Premium v2)</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#0b1030;color:#fff}
+  .board{width:100%;height:80vh;display:flex;align-items:center;justify-content:center}
+  svg{width:90%;height:90%;background:#0a0f25;border:2px solid #49d8ff;border-radius:12px}
+  .tri{fill:#ffd166;stroke:#333;stroke-width:2;cursor:grab}
+  .tri.drag{opacity:.8;cursor:grabbing}
+  .outline{fill:none; stroke:var(--cyan); stroke-width:6; stroke-linejoin:round; pointer-events:none}
+  .status{padding:10px;margin:8px;background:#111;color:#ccc;border-radius:8px}
+</style>
+</head>
+<body>
+<h1 style="text-align:center">Twin Squares Puzzle</h1>
+<p style="text-align:center">Buktikan bahwa <b>c² = a² + b²</b> dengan menyusun ulang 4 segitiga.</p>
+<div class="board">
+  <svg id="svg" viewBox="0 0 600 600"></svg>
+</div>
+<div class="status" id="status">Geser segitiga ke dalam outline biru. Klik ganda untuk memutar.</div>
+
+<script>
+const svg=document.getElementById('svg');
+const svgNS="http://www.w3.org/2000/svg";
+let A=3,B=4,C=5,S=A+B,scale=40;
+
+// Outline persegi besar
+const outline=document.createElementNS(svgNS,'rect');
+outline.setAttribute('x',100);outline.setAttribute('y',100);
+outline.setAttribute('width',S*scale);outline.setAttribute('height',S*scale);
+outline.setAttribute('class','outline');
+svg.appendChild(outline);
+
+// Buat segitiga path
+function triPoints(a,b){
+  return `M0,0 L${a*scale},0 L0,${b*scale}Z`;
+}
+
+function makeTri(x,y){
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d',triPoints(A,B));
+  path.setAttribute('class','tri');
+  path.setAttribute('transform',`translate(${x},${y})`);
+  enableDrag(path);
+  svg.appendChild(path);
+  return path;
+}
+
+// Enable drag + rotate
+function enableDrag(el){
+  let offsetX,offsetY,startX,startY,dragging=false;
+  let angle=0;
+  el.addEventListener('mousedown',e=>{dragging=true;el.classList.add('drag');startX=e.clientX;startY=e.clientY;const tr=el.transform.baseVal.consolidate();if(tr){offsetX=tr.matrix.e;offsetY=tr.matrix.f;}else{offsetX=0;offsetY=0;}});
+  window.addEventListener('mousemove',e=>{if(!dragging)return;let dx=e.clientX-startX,dy=e.clientY-startY;el.setAttribute('transform',`translate(${offsetX+dx},${offsetY+dy}) rotate(${angle})`);});
+  window.addEventListener('mouseup',()=>{dragging=false;el.classList.remove('drag');});
+  el.addEventListener('dblclick',()=>{angle=(angle+90)%360;const tr=el.transform.baseVal.consolidate();let tx=0,ty=0;if(tr){tx=tr.matrix.e;ty=tr.matrix.f;}el.setAttribute('transform',`translate(${tx},${ty}) rotate(${angle})`);});
+}
+
+// Tempatkan 4 segitiga acak
+makeTri(100,100);
+makeTri(300,100);
+makeTri(100,300);
+makeTri(300,300);
+
+document.getElementById('status').innerText="✅ Puzzle siap. Seret segitiga ke dalam outline persegi besar.";
+</script>
+</body>
+</html>
